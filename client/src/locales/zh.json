@@ -765,7 +765,9 @@
           "hint": "在书库和合集视图中，将同一系列的书分组为一张卡片"
         },
         "bookRequests": {
-          "hint": "在此账户中显示请求页面、提示和设置。隐藏后，已有的请求仍会继续运行。"
+          "showLabel": "显示图书雷达",
+          "hint": "在此账户中显示请求页面、提示和设置。隐藏后，已有的请求仍会继续运行。",
+          "updateFailed": "无法更新图书雷达的显示状态"
         },
         "ratings": {
           "title": "评分",
@@ -3505,7 +3507,7 @@
           "shelfNumber": "书架号",
           "acquiredOn": "获得于",
           "signedCopy": "签名副本",
-          "loanedTo": "贷款给"
+          "loanedTo": "借出给"
         },
         "types": {
           "text": {
@@ -3720,7 +3722,7 @@
         "zoom": "缩放",
         "defaultFit": "默认适配性",
         "defaultFitHint": "打开 PDF 时如何缩放页面",
-        "fitPage": "适合页面",
+        "fitPage": "适应页面",
         "fitWidth": "适应宽度",
         "custom": "自定义",
         "zoomLevel": "缩放级别",
@@ -4779,10 +4781,12 @@
       "tabs": {
         "file-naming": "文件名称",
         "book-dock": "Library Dock",
+        "bookRadar": "图书雷达",
         "maintenance": "维护",
         "audit-log": "审计日志"
       },
       "requests": {
+        "heading": "图书雷达",
         "subtitle": "在哪里查找资源、由什么抓取它们，以及下载完成后会发生什么。",
         "tabs": {
           "sources": "来源",
@@ -5940,6 +5944,7 @@
         "notifications": "通知",
         "restrictions": "限制",
         "libraryBooks": "馆藏图书",
+        "bookRadar": "图书雷达",
         "bookDock": "Library Dock",
         "devices": "设备",
         "readingIntegrations": "阅读集成",
@@ -6802,6 +6807,7 @@
       "AiSettings": "AI 设置",
       "Author": "作者",
       "AppSettings": "应用程序设置",
+      "NotificationChannel": "通知渠道",
       "Genre": "体裁",
       "Tag": "标签",
       "KoboDevice": "Kobo设备",
@@ -6954,7 +6960,16 @@
       "EntityManagerSplit": "拆分实体",
       "EntityManagerDismiss": "清除重复",
       "EntityManagerUndismiss": "还原已删除的副本",
+      "EntityManagerUndo": "撤消名称合并",
+      "EntityManagerSortName": "更改了作者排序名",
+      "EntityManagerRuleChange": "更改了记住的合并项",
+      "EntityManagerGenreBlock": "更改了已屏蔽的体裁",
       "AppSettingsUpdate": "更新应用设置",
+      "NotificationChannelCreate": "创建通知渠道",
+      "NotificationChannelUpdate": "更新通知渠道",
+      "NotificationChannelDelete": "删除更新渠道",
+      "NotificationChannelOpenToReaders": "打开对读者的通知渠道",
+      "NotificationChannelCloseToReaders": "关闭对读者的通知渠道",
       "KoboDeviceRegister": "注册 Kobo 设备",
       "KoboDeviceRename": "重命名 Kobo 设备",
       "KoboDeviceRemove": "移除 Kobo 设备",
@@ -7660,6 +7675,7 @@
       "noFallback": "没有语言信息的书籍需要选择一种语言。",
       "wordHighlighting": "单词（实验性）",
       "readAloudDetails": "每本书需要一个不含跟读的 EPUB 和有声书音轨。音轨按书籍顺序使用。需要选择来源或语言、或已有跟读或任务的书籍会被跳过。",
+      "syncOnlyDetails": "每本书都需要一个普通 EPUB 文件和有声书音轨，且不会新增文件。音轨将按书籍顺序使用。需要选择来源或语言，或者已有朗读版本、已保存时间轴或正在执行任务的书籍将被跳过。",
       "storyGuideDetails": "符合条件的电子书格式为 {formats}。已配置的 AI 提供商将接收符合条件的书籍全文。已有指南和正在进行的构建会被跳过。",
       "previewSkipped": "{count, plural, other {预计会跳过 # 本书。}}",
       "previewReason": "{count, plural, other {# 本书}} · {reason}",
@@ -7694,6 +7710,7 @@
       },
       "reasons": {
         "already-read-along": "已有跟读。",
+        "already-aligned": "时间轴已保存。",
         "no_audiobook": "这本书没有有声书音轨。",
         "single_file_library": "该书库每本书只允许一个文件。",
         "worker_not_configured": "尚未配置跟读工作进程。",
@@ -8350,6 +8367,7 @@
         "renamedTo": "已重命名为 {name}",
         "fileRenamed": "文件已重命名",
         "renameFailed": "重命名失败",
+        "copyInFolder": "文件未重命名：该文件夹正被此书的另一副本使用。如果它们是同一本书，请使用“重复书籍”功能将其合并。",
         "autoWriteAndRenameDisabled": "自动写入和重命名在书库设置中被禁用。更改将不会自动同步到未来的存档。",
         "autoWriteDisabled": "自动写入在书库设置中被禁用。更改不会自动同步到未来的存档。",
         "autoRenameDisabled": "自动重命名在书库设置中被禁用。未来保存时更改不会自动同步。",
@@ -8489,7 +8507,8 @@
         },
         "readAloudInvite": {
           "chip": "跟读",
-          "title": "用本书的 EPUB 和有声书创建跟读"
+          "title": "用本书的 EPUB 和有声书创建跟读",
+          "syncOnlyTitle": "播放有声书时同步高亮此书的 EPUB 文本"
         },
         "finished": "已完成",
         "resetFileProgress": "重置文件进度",
@@ -8519,6 +8538,9 @@
           "loadFailedShort": "同步检查失败",
           "loadFailed": "无法检查跟读进度同步。",
           "noneYet": "尚无可用的跟读 EPUB。创建一个即可在音频和文本之间同步位置。",
+          "noneYetSyncOnly": "有声书与文本尚未建立关联。配置跟读任务后，可在两者间保持同一位置，并在朗读时高亮显示对应文本。",
+          "setUp": "配置跟读任务",
+          "setUpAgain": "重新设置",
           "enabledDescription": "有声书、网页阅读器、Kobo 和 KOReader 的进度保持同步。",
           "disabledDescription": "每种格式各自保留自己的阅读位置。",
           "epubCopiesDescription": "网页阅读器、Kobo 和 KOReader 的进度会在各 EPUB 副本之间保持同步。添加匹配的有声书文件后，有声书也会同步。",
@@ -8526,7 +8548,8 @@
             "no_media_overlay_epub": "需要带媒体叠加层的伴读 EPUB。",
             "no_audio_files": "需要匹配的独立有声书文件。",
             "missing_duration": "音频时长元数据不完整。",
-            "durationMismatch": "时长差距过大：有声书 {audio}，伴读 EPUB {overlay}。"
+            "durationMismatch": "时长差距过大：有声书 {audio}，伴读 EPUB {overlay}。",
+            "source_changed": "电子书或有声书在匹配后发生了变更，进度已不再同步。请重新配置跟读任务以恢复。"
           },
           "enable": "启用",
           "disable": "禁用",
@@ -9130,6 +9153,11 @@
           "dialog": {
             "title": "创建跟读",
             "description": "将旁白与电子书文本匹配，并添加一个可随音频同步高亮的 EPUB。",
+            "descriptionChoice": "将跟读音频与电子书文本进行匹配。",
+            "output": {
+              "legend": "要生成的内容",
+              "readAlong": "跟读 EPUB"
+            },
             "sources": "来源",
             "ebook": "电子书",
             "ebookHint": "选择与旁白匹配的纯文本 EPUB。",
@@ -9236,7 +9264,16 @@
             "cancelPrompt": "要取消生成吗？",
             "keepRunning": "继续运行",
             "warnings": "警告",
-            "live": "跟读：{status}"
+            "live": "跟读：{status}",
+            "syncOnly": {
+              "live": "跟读：{status}",
+              "progress": "跟读设置",
+              "completeTitle": "跟读已就绪",
+              "completeWarningsTitle": "跟读已就绪，但有一些警告",
+              "failedTitle": "跟读失败",
+              "discardedTitle": "时间轴弃用",
+              "nothingAdded": "没有为该书保存时间轴。"
+            }
           },
           "stageDetail": {
             "file": "第 {current} 个文件，共 {total} 个",
@@ -9254,6 +9291,7 @@
             "validating": "正在检查结果",
             "awaiting_review": "等待审核",
             "publishing": "正在将跟读添加到本书",
+            "savingTimings": "时间轴保存中",
             "completed": "完成",
             "working": "处理中"
           },
@@ -9263,7 +9301,8 @@
             "text": "文本",
             "align": "对齐",
             "check": "检查",
-            "publish": "发布"
+            "publish": "发布",
+            "save": "保存"
           },
           "review": {
             "heading": "章节",
@@ -9301,6 +9340,7 @@
             "pending": "{count, plural, other {尚未应用 # 项更改。}}重新同步只会重新运行匹配步骤。",
             "resync": "重新同步",
             "publishAnyway": "仍然发布",
+            "useAnyway": "仍然使用",
             "discard": "丢弃",
             "discardPrompt": "要丢弃此输出吗？",
             "keep": "保留"
@@ -9342,6 +9382,7 @@
               "file_added": "已保存为新文件",
               "file_replaced": "已替换现有的跟读",
               "file_already_attached": "本书已有此文件",
+              "alignment_saved": "时间轴已保存",
               "audio_cover_embedded": "已将有声书封面添加到文件",
               "audio_cover_failed": "无法将有声书封面添加到文件",
               "replace_target_missing": "要替换的跟读已不存在，因此已添加新文件",
@@ -9356,7 +9397,11 @@
               "retry_requested": "已请求重试",
               "resync_requested": "已请求重新同步",
               "review_reminder_sent": "已发送提醒：审核即将过期",
-              "review_expired": "14 天内未审核，已丢弃"
+              "review_expired": "14 天内未审核，已丢弃",
+              "syncOnly": {
+                "publish_requested": "时间轴保存中",
+                "published": "时间轴已就绪"
+              }
             }
           },
           "warnings": {
@@ -9400,6 +9445,12 @@
               "discarded": "跟读在审核时被放弃。",
               "cancelled": "任务已取消。",
               "unknown": "创建跟读时出错。"
+            },
+            "syncOnlyJob": {
+              "invalid_output": "时间轴无法匹配该电子书。",
+              "publication_failed": "时间轴无法保存。",
+              "discarded": "审查时放弃了该时间轴。",
+              "unknown": "设置跟读时出错。"
             }
           }
         },
@@ -11600,6 +11651,8 @@
     "report": {
       "bookTitle": "无法获取元数据",
       "authorTitle": "失败的作者积分数",
+      "authorScope": "重试范围包括所有批次、所有页面中目前仍失败的项目。",
+      "authorLoadFailed": "无法加载元数据获取失败的作者列表。",
       "noFailedItems": "没有失败的项目。",
       "retryAllFailed": "重试所有失败",
       "bookFallback": "书籍编号 #{id}",
@@ -11636,7 +11689,7 @@
     "searchPlaceholder": "搜索文件……",
     "setDestinationAction": "设定目标",
     "bulkEditAction": "批量编辑",
-    "applyFetched": "应用已获取",
+    "applyFetched": "应用获取的内容",
     "retryErrors": "重试错误",
     "discardDialog": {
       "title": "{count, plural, =0 {没有要丢弃的文件？} other {丢弃选中的 # 个文件？}}",
@@ -16403,6 +16456,7 @@
       "viewRequests": "查看请求",
       "openLibrary": "打开书库",
       "openBook": "打开书籍",
+      "viewFailedAuthors": "查看元数据获取失败的作者",
       "emailSettings": "邮件设置"
     },
     "empty": "还没有通知",
@@ -16636,6 +16690,16 @@
       "multiple_books": "{count, plural, other {该发布包含 # 本独立的书，需要选择其中一本}}",
       "release_too_large": "该发布的目录层级或体积超出 BookOrbit 的读取范围，导入时可能只能得到书的一部分",
       "no_destination_folder": "目标书库中没有可用于归档这本书的文件夹"
+    }
+  },
+  "notificationChannels": {
+    "services": {
+      "webhook": {
+        "name": "Webhook"
+      },
+      "telegram": {
+        "name": "Telegram"
+      }
     }
   },
   "reader": {
@@ -16991,8 +17055,8 @@
       "zoomOut": "缩小",
       "zoomIn": "放大",
       "fit": {
-        "page": "适合页面",
-        "width": "页面宽度",
+        "page": "适应页面",
+        "width": "适应宽度",
         "height": "页面高度",
         "actual": "实际大小"
       },
@@ -17907,7 +17971,7 @@
       "publishers": "出版社",
       "storage": "存储",
       "genres": "体裁",
-      "languages": "语文",
+      "languages": "语言",
       "published": "已发布",
       "thisYear": "本年",
       "started": "已启动",
@@ -18881,7 +18945,7 @@
   "tools": {
     "header": {
       "bulkRename": "批量重命名",
-      "duplicateBooks": "复制书",
+      "duplicateBooks": "重复书籍",
       "missingResources": "缺失资源",
       "chapterHealth": "章节健康"
     },
@@ -18891,7 +18955,7 @@
       "tags": "标签",
       "narrators": "朗读者",
       "publishers": "出版社",
-      "languages": "语文",
+      "languages": "语言",
       "series": "系列"
     },
     "bulkRename": {
@@ -19469,6 +19533,51 @@
         "enqueue": "无法将章节查找加入队列。",
         "cancel": "无法更改章节查找任务。",
         "dismiss": "无法忽略此审核项。"
+      }
+    },
+    "names": {
+      "show": "显示",
+      "rowsPerPage": "每页行数",
+      "rowsPerPageValue": "每页行数：{count}",
+      "clearSearch": "清空搜索",
+      "closeSearch": "关闭搜索",
+      "loadFailed": "无法加载名称",
+      "today": "今日",
+      "yesterday": "昨日",
+      "select": "选择 {name}",
+      "renameName": "重命名 {name}",
+      "sections": {
+        "genre": "体裁"
+      },
+      "filters": {
+        "empty": "无书籍"
+      },
+      "states": {
+        "same": "同名",
+        "empty": "无书籍"
+      },
+      "columns": {
+        "name": "名称",
+        "sortName": "排序名",
+        "books": "书籍"
+      },
+      "merge": {
+        "titleOne": "合并 “{name} ”",
+        "leadOne": "选择它加入的名称。",
+        "into": "合并到 {name}",
+        "confirmShort": "合并 {count}",
+        "suggested": "建议",
+        "another": "另一个名称",
+        "unknownName": "尚未有类似的名称。"
+      },
+      "rules": {
+        "add": "添加",
+        "addTitle": "添加合并"
+      },
+      "empty": {
+        "blocked-genres": {
+          "title": "尚无已屏蔽的体裁"
+        }
       }
     }
   },
@@ -20170,7 +20279,7 @@
     "authors": "作者",
     "series": "系列",
     "bulkRename": "批量重命名",
-    "duplicateBooks": "复制书",
+    "duplicateBooks": "重复书籍",
     "notFound": "找不到",
     "signIn": "登录",
     "initialSetup": "初始设置",
@@ -20235,7 +20344,8 @@
       "server-fonts": "服务端字体管理",
       "tts": "文本转语音",
       "ai": "AI",
-      "api-keys": "API 密钥"
+      "api-keys": "API 密钥",
+      "notification-channels": "通知渠道"
     },
     "system": {
       "file-naming": "文件名称",
@@ -20265,7 +20375,8 @@
     "importedGuides": "已导入的故事指南",
     "magazines": "杂志",
     "magazineItem": "杂志",
-    "discover": "发现"
+    "discover": "发现",
+    "nameCleanup": "名称清理"
   },
   "tts": {
     "readerControls": {
