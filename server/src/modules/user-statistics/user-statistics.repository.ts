@@ -1101,7 +1101,7 @@ export class UserStatisticsRepository {
     const booksInScope = this.allowedBooksFilter(this.intersectLibraryIds(accessibleLibraryIds, filterLibraryIds), contentFilters);
 
     // Status counts come from user_book_status (respects manual overrides)
-    const [statusRow] = await this.db
+    const statusQuery = this.db
       .select({
         trackedBooks: sql<number>`count(*)::int`,
         startedBooks: sql<number>`count(*) filter (where ${userBookStatus.status} in ('reading', 'on_hold', 'rereading', 'read', 'skimmed', 'abandoned'))::int`,
@@ -1125,9 +1125,10 @@ export class UserStatisticsRepository {
       .groupBy(bookFiles.bookId)
       .as('per_book_progress');
 
-    const [progressRow] = await this.db
+    const progressQuery = this.db
       .select({ meanProgressPercent: sql<number>`coalesce(avg(${perBookProgress.maxPercentage}), 0)::float` })
       .from(perBookProgress);
+    const [[statusRow], [progressRow]] = await Promise.all([statusQuery, progressQuery]);
 
     return {
       trackedBooks: statusRow?.trackedBooks ?? 0,
