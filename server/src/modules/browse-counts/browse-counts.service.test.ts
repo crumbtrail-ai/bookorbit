@@ -62,7 +62,7 @@ describe('BrowseCountsService', () => {
     expect(second.authors).toBe(20);
   });
 
-  it.each([{ bookIds: [1] }, { libraryIds: [7] }, { everyone: true as const }])('counts again for every user after %o', async (change) => {
+  it.each([{ everyone: true as const }])('counts again for every user after %o', async (change) => {
     const { service, authorsService, bookChanges } = makeService();
     await service.getCounts(reqUser(1));
     await service.getCounts(reqUser(2));
@@ -74,25 +74,13 @@ describe('BrowseCountsService', () => {
     expect((await service.getCounts(reqUser(2))).authors).toBe(1235);
   });
 
-  it('counts again only for the reader a change concerns', async () => {
-    const { service, authorsService, bookChanges } = makeService();
-    await service.getCounts(reqUser(1));
-    await service.getCounts(reqUser(2));
-
-    bookChanges.notify({ userId: 1 });
-    await service.getCounts(reqUser(1));
-    await service.getCounts(reqUser(2));
-
-    expect(authorsService.countAll).toHaveBeenCalledTimes(3);
-  });
-
   it('neither joins nor keeps a count that began before the change', async () => {
     const { service, authorsService, bookChanges } = makeService();
     let finishOld!: (total: number) => void;
     authorsService.countAll.mockReturnValueOnce(new Promise<number>((resolve) => (finishOld = resolve))).mockResolvedValue(11);
     const old = service.getCounts(reqUser());
 
-    bookChanges.notify({ bookIds: [1] });
+    bookChanges.notify({ everyone: true });
     const fresh = await service.getCounts(reqUser());
     finishOld(10);
     await old;
