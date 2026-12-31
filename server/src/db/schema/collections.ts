@@ -12,6 +12,7 @@ export const collections = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     icon: text('icon'),
+    color: varchar('color', { length: 20 }),
     description: text('description'),
     isPublic: boolean('is_public').notNull().default(false),
     coverAspectRatio: varchar('cover_aspect_ratio', { length: 10 }).notNull().default('2/3'),
@@ -26,7 +27,6 @@ export const collections = pgTable(
   (t) => [
     uniqueIndex('collections_user_name_uidx').on(t.userId, t.name),
     index('collections_user_display_name_idx').on(t.userId, t.displayOrder, t.name),
-    index('collections_public_display_name_idx').on(t.isPublic, t.displayOrder, t.name),
   ],
 );
 
