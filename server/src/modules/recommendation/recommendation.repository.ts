@@ -351,7 +351,6 @@ export class RecommendationRepository {
       .where(
         and(
           inArray(bookAuthors.authorId, authorIds),
-          inArray(books.libraryId, libraryIds),
           ne(books.id, bookId),
           sql`NOT EXISTS (
             SELECT 1 FROM book_links open_link
