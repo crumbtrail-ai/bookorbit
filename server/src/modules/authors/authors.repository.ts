@@ -161,10 +161,11 @@ export class AuthorsRepository {
           .where(where);
 
     const [items, [{ total }]] = await Promise.all([dataQuery, countQuery]);
-    const workCounts = await this.fetchWorkCounts(
-      items.map((item) => item.id),
-      where,
-    );
+    const workCounts = new Map<number, number>();
+    for (const item of items) {
+      const counts = await this.fetchWorkCounts([item.id], where);
+      workCounts.set(item.id, counts.get(item.id) ?? item.bookCount);
+    }
 
     return {
       items: items.map((item) => ({ ...item, workCount: workCounts.get(item.id) ?? item.bookCount })),
