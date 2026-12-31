@@ -26,15 +26,6 @@ export class EmailProviderRepository {
     return this.db.select().from(emailProviders).where(eq(emailProviders.id, id)).limit(1);
   }
 
-  findSharedDefault() {
-    return this.db
-      .select()
-      .from(emailProviders)
-      .where(and(eq(emailProviders.isShared, true), eq(emailProviders.isDefault, true)))
-      .orderBy(desc(emailProviders.isSystemProvider), asc(emailProviders.id))
-      .limit(1);
-  }
-
   /** The mail servers BookOrbit may use by itself, for nobody in particular: its own one first, then those shared with everybody. */
   findForServer() {
     return this.db

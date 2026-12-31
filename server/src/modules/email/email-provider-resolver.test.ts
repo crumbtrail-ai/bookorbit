@@ -104,38 +104,6 @@ describe('EmailProviderResolver', () => {
       expect(result.providerId).toBe(20);
     });
 
-    it('should resolve from the shared default if the user has no provider preference', async () => {
-      (preferencesService.getForUser as vi.Mock).mockResolvedValue(null);
-      (providerService.getSharedDefaultWithDecryptedPassword as vi.Mock).mockResolvedValue({
-        ...mockProvider,
-        id: 30,
-        isShared: true,
-        isDefault: true,
-      });
-
-      const result = await resolver.resolve(mockUser, null);
-
-      expect(providerService.getSharedDefaultWithDecryptedPassword).toHaveBeenCalledOnce();
-      expect(providerService.getProviderWithDecryptedPassword).not.toHaveBeenCalled();
-      expect(result.providerId).toBe(30);
-      expect(result.config.password).toBe('decrypted-password');
-    });
-
-    it('should resolve from the shared default if other preferences exist without a provider preference', async () => {
-      (preferencesService.getForUser as vi.Mock).mockResolvedValue({ defaultProviderId: null, defaultRecipientId: 40, defaultTemplateId: 50 });
-      (providerService.getSharedDefaultWithDecryptedPassword as vi.Mock).mockResolvedValue({
-        ...mockProvider,
-        id: 31,
-        isShared: true,
-        isDefault: true,
-      });
-
-      const result = await resolver.resolve(mockUser);
-
-      expect(providerService.getSharedDefaultWithDecryptedPassword).toHaveBeenCalledOnce();
-      expect(result.providerId).toBe(31);
-    });
-
     it('should throw BadRequestException if no requested, preferred, or shared default provider exists', async () => {
       (preferencesService.getForUser as vi.Mock).mockResolvedValue(null);
       (providerService.getSharedDefaultWithDecryptedPassword as vi.Mock).mockResolvedValue(null);

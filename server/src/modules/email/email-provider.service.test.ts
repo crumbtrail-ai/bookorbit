@@ -202,34 +202,6 @@ describe('EmailProviderService', () => {
     });
   });
 
-  describe('getSharedDefaultWithDecryptedPassword', () => {
-    it('returns the shared default with its decrypted password', async () => {
-      (repo.findSharedDefault as vi.Mock).mockResolvedValue([{ ...mockProvider, id: 22, userId: 9, isShared: true, isDefault: true }]);
-
-      const result = await service.getSharedDefaultWithDecryptedPassword();
-
-      expect(repo.findSharedDefault).toHaveBeenCalledOnce();
-      expect(encryption.decrypt).toHaveBeenCalledWith('encrypted');
-      expect(result).toMatchObject({ id: 22, plainPassword: 'decrypted' });
-    });
-
-    it('returns null without decrypting when no shared default exists', async () => {
-      const result = await service.getSharedDefaultWithDecryptedPassword();
-
-      expect(result).toBeNull();
-      expect(encryption.decrypt).not.toHaveBeenCalled();
-    });
-
-    it('preserves a missing password as null', async () => {
-      (repo.findSharedDefault as vi.Mock).mockResolvedValue([{ ...mockProvider, passwordEnc: null, isShared: true, isDefault: true }]);
-
-      const result = await service.getSharedDefaultWithDecryptedPassword();
-
-      expect(result?.plainPassword).toBeNull();
-      expect(encryption.decrypt).not.toHaveBeenCalled();
-    });
-  });
-
   describe('toggleShared', () => {
     it('allows a superuser to toggle sharing', async () => {
       const result = await service.toggleShared(10, mockAdmin);
