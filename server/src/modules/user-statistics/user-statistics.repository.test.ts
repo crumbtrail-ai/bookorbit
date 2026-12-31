@@ -80,6 +80,7 @@ describe('UserStatisticsRepository', () => {
       startedBooks: 0,
       inProgressBooks: 0,
       completedBooks: 0,
+      abandonedBooks: 0,
       meanProgressPercent: 0,
     });
   });
