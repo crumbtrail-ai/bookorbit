@@ -17,6 +17,7 @@ const collectionFields = {
   name: collections.name,
   icon: collections.icon,
   description: collections.description,
+  color: collections.color,
   isPublic: collections.isPublic,
   coverAspectRatio: collections.coverAspectRatio,
   syncToKobo: collections.syncToKobo,
