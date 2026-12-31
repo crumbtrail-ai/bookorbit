@@ -5,6 +5,7 @@ export interface UserStatisticsSummary {
   startedBooks: number;
   inProgressBooks: number;
   completedBooks: number;
+  abandonedBooks: number;
   meanProgressPercent: number;
 }
 

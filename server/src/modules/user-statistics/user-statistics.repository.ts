@@ -1107,6 +1107,7 @@ export class UserStatisticsRepository {
         startedBooks: sql<number>`count(*) filter (where ${userBookStatus.status} in ('reading', 'on_hold', 'rereading', 'read', 'skimmed', 'abandoned'))::int`,
         inProgressBooks: sql<number>`count(*) filter (where ${userBookStatus.status} in ('reading', 'on_hold', 'rereading'))::int`,
         completedBooks: sql<number>`count(distinct ${workKeySql(userBookStatus.bookId)}) filter (where ${userBookStatus.status} = 'read')::int`,
+        abandonedBooks: sql<number>`count(*) filter (where ${userBookStatus.status} = 'abandoned')::int`,
       })
       .from(userBookStatus)
       .innerJoin(books, eq(books.id, userBookStatus.bookId))
@@ -1134,6 +1135,7 @@ export class UserStatisticsRepository {
       startedBooks: statusRow?.startedBooks ?? 0,
       inProgressBooks: statusRow?.inProgressBooks ?? 0,
       completedBooks: statusRow?.completedBooks ?? 0,
+      abandonedBooks: statusRow?.abandonedBooks ?? 0,
       meanProgressPercent: progressRow?.meanProgressPercent ?? 0,
     };
   }
