@@ -391,8 +391,7 @@ export class DashboardRepository {
           ssb.*,
           bool_or(ssb.is_completed) over (partition by ssb.work_key) as work_completed,
           max(ssb.completion_updated_at) over (partition by ssb.work_key) as work_completion_updated_at,
-          max(ssb.current_progress) over (partition by ssb.work_key) as work_progress,
-          bool_and(ssb.read_status is null or ssb.read_status in ('unread', 'want_to_read')) over (partition by ssb.work_key) as work_unstarted
+          max(ssb.current_progress) over (partition by ssb.work_key) as work_progress
         from scoped_series_books ssb
       ),
       ordered_series as (
@@ -400,7 +399,6 @@ export class DashboardRepository {
           ssb.id,
           ssb.work_key,
           ssb.work_progress,
-          ssb.work_unstarted,
           ssb.library_id,
 	          ssb.series_id,
           ssb.series_index,
@@ -433,7 +431,6 @@ export class DashboardRepository {
         where os.previous_is_completed = true
           and os.is_completed = false
           and os.work_progress = 0
-          and os.work_unstarted
           ${candidateSql}
 	        order by os.library_id, os.series_id, os.unit_rank, os.run_key asc, ${seriesIndexSortKey(sql.raw('os.series_index'))} asc,
             os.series_index collate "C" asc, os.added_at asc, os.id asc
