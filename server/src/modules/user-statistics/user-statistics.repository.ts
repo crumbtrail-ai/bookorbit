@@ -634,14 +634,13 @@ export class UserStatisticsRepository {
   async getReadingRhythmCells(
     userId: number,
     libraryIds: number[] | null,
-    timeZone: string,
     sinceInclusive: Date,
     untilExclusive: Date,
   ): Promise<ReadingRhythmCell[]> {
     const result = await this.db.execute<ReadingRhythmCell & Record<string, unknown>>(sql`
       with local_sessions as (
         select
-          (${readingSessions.startedAt} at time zone ${postgresTimeZone(timeZone)}) as local_started_at,
+          ${readingSessions.startedAt} as local_started_at,
           ${readingSessions.durationSeconds} as duration_seconds,
           ${readingSessions.sessionType} in ('tts', 'listen') as listening
         from ${readingSessions}

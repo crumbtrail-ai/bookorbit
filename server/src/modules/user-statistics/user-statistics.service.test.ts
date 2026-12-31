@@ -639,14 +639,9 @@ describe('UserStatisticsService', () => {
       await service.getReadingRhythm({ ...user, settings: { timezone: 'Not/AZone' } }, { libraryIds: [1, 2] });
       await service.getReadingRhythm({ ...user, settings: {} }, { libraryIds: [1, 2] });
 
-      expect(repo.getReadingRhythmCells.mock.calls.map((call) => call[2])).toEqual([
-        'Australia/Brisbane',
-        'Australia/Brisbane',
-        'America/New_York',
-        'UTC',
-      ]);
-      expect(repo.getReadingRhythmCells.mock.calls[0]![3]).toEqual(new Date('2025-12-31T14:00:00.000Z'));
-      expect(repo.getReadingRhythmCells.mock.calls[1]![3]).toEqual(new Date('2025-04-08T14:00:00.000Z'));
+      expect(repo.getReadingRhythmCells).toHaveBeenCalledTimes(4);
+      expect(repo.getReadingRhythmCells.mock.calls[0]![2]).toEqual(new Date('2025-12-31T14:00:00.000Z'));
+      expect(repo.getReadingRhythmCells.mock.calls[1]![2]).toEqual(new Date('2025-04-08T14:00:00.000Z'));
     });
 
     it('caches each set of content filters apart, whatever order its ids come in', async () => {
