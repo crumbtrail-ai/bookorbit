@@ -2452,14 +2452,10 @@ export class BookService {
 
     const communityRatings = this.normalizeCommunityRatingInputs(dto.communityRatings);
     const scalarFieldCount = Object.keys(scalarFields).length;
-    // Scalar edits and series memberships already move updatedAt; these lists replace rows in their own tables.
+    // Scalar edits and series memberships already move updatedAt.
     const touchesUpdatedAt =
       scalarFieldCount === 0 &&
-      (dto.authors !== undefined ||
-        dto.genres !== undefined ||
-        dto.tags !== undefined ||
-        dto.audioMetadata?.narrators !== undefined ||
-        dto.sortTitle !== undefined);
+      dto.sortTitle !== undefined;
     const hasFileMetadataUpdate = Object.entries(dto).some(([field, value]) => field !== 'sortTitle' && value !== undefined);
     const customMetadataLibraryId = dto.customMetadata !== undefined ? await this.bookRepo.findLibraryIdByBookId(id) : null;
     if (dto.customMetadata !== undefined && customMetadataLibraryId === null) throw new NotFoundException(`Book ${id} not found`);
@@ -3336,7 +3332,6 @@ export class BookService {
             }
             await this.narratorService.replaceForBook(bookId, names, { executor: tx });
           }
-          await this.bookRepo.touchUpdatedAt(updatableIds, tx);
         });
       }
       await this.triggerPostMetadataUpdateEffects(updatableIds, user.id);
@@ -3364,7 +3359,6 @@ export class BookService {
           await this.metadataService.replaceTags(bookId, next, { executor: tx });
         }
       }
-      await this.bookRepo.touchUpdatedAt(bookIds, tx);
     });
     await this.triggerPostMetadataUpdateEffects(bookIds, user.id);
 
@@ -3426,12 +3420,6 @@ export class BookService {
       for (const id of updatableIds) allUpdatedBookIds.add(id);
     };
 
-    const listEditedBookIds = new Set<number>();
-    const recordListResult = (fieldName: string, updatableIds: number[]) => {
-      recordResult(fieldName, updatableIds);
-      for (const id of updatableIds) listEditedBookIds.add(id);
-    };
-
     try {
       await this.bookRepo.withTransaction(async (tx) => {
         for (const fieldName of ['seriesName', 'publisher', 'language', 'editionName'] as const) {
@@ -3474,7 +3462,7 @@ export class BookService {
 
         if (fields.authors) {
           const ids = getUpdatableIds('authors');
-          recordListResult('authors', ids);
+          recordResult('authors', ids);
           if (ids.length > 0) {
             const names = this.normalizePersonNameListValues(fields.authors.values);
             if (fields.authors.mode === 'replace') {
@@ -3505,7 +3493,7 @@ export class BookService {
 
         if (fields.genres) {
           const ids = getUpdatableIds('genres');
-          recordListResult('genres', ids);
+          recordResult('genres', ids);
           if (ids.length > 0) {
             const names = this.normalizeListValues(fields.genres.values);
             if (fields.genres.mode === 'replace') {
@@ -3525,7 +3513,7 @@ export class BookService {
 
         if (fields.tags) {
           const ids = getUpdatableIds('tags');
-          recordListResult('tags', ids);
+          recordResult('tags', ids);
           if (ids.length > 0) {
             const names = this.normalizeListValues(fields.tags.values);
             if (fields.tags.mode === 'replace') {
@@ -3545,7 +3533,7 @@ export class BookService {
 
         if (fields.narrators) {
           const ids = getUpdatableIds('narrators');
-          recordListResult('narrators', ids);
+          recordResult('narrators', ids);
           if (ids.length > 0) {
             const names = this.normalizePersonNameListValues(fields.narrators.values);
             if (fields.narrators.mode === 'replace') {
@@ -3565,8 +3553,6 @@ export class BookService {
             }
           }
         }
-
-        if (listEditedBookIds.size > 0) await this.bookRepo.touchUpdatedAt([...listEditedBookIds], tx);
       });
     } catch (error) {
       const durationMs = Date.now() - startedAt;
