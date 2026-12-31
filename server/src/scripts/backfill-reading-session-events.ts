@@ -3,7 +3,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { Pool } from 'pg';
 
 import { aggregateReadingSessionDailyStats } from '../common/utils/reading-daily-stats.utils';
-import { resolveTimeZone } from '../common/utils/timezone.utils';
+import { readerTimeZone } from '../common/utils/timezone.utils';
 import { createPostgresClientConfig } from '../db/postgres-connection-config';
 import * as schema from '../db/schema';
 
@@ -43,7 +43,7 @@ async function runBackfill() {
     let sessionsCount = 0;
 
     for (const group of groups) {
-      const timeZone = resolveTimeZone((group.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
+      const timeZone = readerTimeZone((group.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
       const sessions = await db
         .select({
           startedAt: schema.readingSessions.startedAt,

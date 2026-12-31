@@ -32,7 +32,7 @@ import type {
 import { DB } from '../../db';
 import { bookLastReadAtSql } from '../../db/book-last-read';
 import { seriesHasGapsSql } from '../../db/series-gaps-sql';
-import { isDateKey, resolveTimeZone, toDateKeyInTimeZone } from '../../common/utils/timezone.utils';
+import { isDateKey, readerTimeZone, toDateKeyInTimeZone } from '../../common/utils/timezone.utils';
 import { excludeAudioOnlyBooks } from '../../common/utils/audio-only-book-sql.utils';
 import { buildContentFilterClauses } from '../../common/utils/content-filter-sql.utils';
 import { accentInsensitiveIlike, buildSearchPattern, escapeLikePattern } from '../../common/utils/accent-insensitive-search.utils';
@@ -125,7 +125,7 @@ export class BookQueryBuilder {
     if (ctx.accessibleLibraryIds.length === 0) {
       return sql`1 = 0`;
     }
-    const timeZone = resolveTimeZone(ctx.timeZone, 'UTC');
+    const timeZone = readerTimeZone(ctx.timeZone, 'UTC');
 
     const clauses: SQL[] = [inArray(books.libraryId, ctx.accessibleLibraryIds)];
 

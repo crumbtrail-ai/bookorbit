@@ -26,7 +26,7 @@ import {
   getReadingSessionDayKeys,
   type ReadingDailyStatsSegment,
 } from '../../../common/utils/reading-daily-stats.utils';
-import { resolveTimeZone } from '../../../common/utils/timezone.utils';
+import { readerTimeZone } from '../../../common/utils/timezone.utils';
 import { importedReadingSessionPrefix, type TargetBookFile, uniqueNumbers } from './executor-utils';
 
 type Db = NodePgDatabase<typeof schema>;
@@ -1002,7 +1002,7 @@ export class MigrationImportRepository {
         .where(inArray(schema.users.id, userBatch));
 
       for (const row of rows) {
-        result.set(row.id, resolveTimeZone((row.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC'));
+        result.set(row.id, readerTimeZone((row.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC'));
       }
     }
     return result;

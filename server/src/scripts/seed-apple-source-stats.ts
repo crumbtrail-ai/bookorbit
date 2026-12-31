@@ -2,7 +2,7 @@ import { Client } from 'pg';
 
 import { sanitizeLogValue } from '../common/utils/log-sanitize.utils';
 import { addDateKeyDays, aggregateReadingSessionDailyStats } from '../common/utils/reading-daily-stats.utils';
-import { resolveTimeZone, toDateKeyInTimeZone, toTimeZoneStartOfDay } from '../common/utils/timezone.utils';
+import { readerTimeZone, toDateKeyInTimeZone, toTimeZoneStartOfDay } from '../common/utils/timezone.utils';
 
 const SESSION_PREFIX = 'visual-apple-v1';
 const HISTORY_DAYS = 240;
@@ -269,7 +269,7 @@ async function run(): Promise<void> {
        order by b.id`,
       [user.id, user.is_superuser],
     );
-    const timeZone = resolveTimeZone(user.settings?.timezone, 'UTC');
+    const timeZone = readerTimeZone(user.settings?.timezone, 'UTC');
     const sessions = buildSessions(user.id, timeZone, booksResult.rows);
     console.log(`[seed.apple_stats] [start] userId=${user.id} historyDays=${HISTORY_DAYS} sessions=${sessions.length}`);
 

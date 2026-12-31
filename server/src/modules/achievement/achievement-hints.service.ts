@@ -4,7 +4,7 @@ import { REQUEST_LANGUAGE_CODES, normalizeLanguage } from '@bookorbit/types';
 import type { AchievementHint, AchievementHintResumeTarget, AchievementHintsResponse } from '@bookorbit/types';
 
 import { sanitizeLogValue } from '../../common/utils/log-sanitize.utils';
-import { resolveTimeZone, toDateKeyInTimeZone } from '../../common/utils/timezone.utils';
+import { readerTimeZone, toDateKeyInTimeZone } from '../../common/utils/timezone.utils';
 import type { RequestUser } from '../../common/types/request-user';
 import type { AchievementRow } from '../../db/schema';
 import { AchievementRepository } from './achievement.repository';
@@ -48,7 +48,7 @@ export class AchievementHintsService {
       libraryIds: await this.libraryScope.visibleIdsOrAll(user),
       contentFilters: user.isSuperuser ? undefined : user.contentFilters,
     };
-    const timeZone = resolveTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
+    const timeZone = readerTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
     const cutoff = toAchievementCutoff(reset?.countFrom, timeZone);
 
     let unrated: Promise<HintBookGroup> | null = null;

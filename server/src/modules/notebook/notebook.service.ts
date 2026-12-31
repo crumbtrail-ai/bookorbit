@@ -25,7 +25,7 @@ import {
 
 import type { RequestUser } from '../../common/types/request-user';
 import { buildSearchPattern } from '../../common/utils/accent-insensitive-search.utils';
-import { resolveTimeZone } from '../../common/utils/timezone.utils';
+import { readerTimeZone } from '../../common/utils/timezone.utils';
 import { BookCoverStore } from '../book-cover-store/book-cover-store.service';
 import { LibraryService } from '../library/library.service';
 import type {
@@ -186,7 +186,7 @@ export class NotebookService {
   }
 
   async onThisDay(user: RequestUser, query: NotebookOnThisDayQueryDto): Promise<NotebookOnThisDayResponse> {
-    const timeZone = query.tz?.trim() || resolveTimeZone(user.settings?.timezone, 'UTC');
+    const timeZone = query.tz?.trim() || readerTimeZone(user.settings?.timezone, 'UTC');
     const scope = await this.scope(user);
     if (scope.libraryIds.length === 0) return { date: query.date, years: [], books: {} };
     const firstAt = await this.repo.findFirstEntryAt(user.id);

@@ -14,7 +14,7 @@ import { StatsCache } from '../../common/cache/stats-cache';
 import type { RequestUser } from '../../common/types/request-user';
 import { mapWithConcurrency } from '../../common/utils/batch.utils';
 import { sanitizeLogValue } from '../../common/utils/log-sanitize.utils';
-import { resolveTimeZone } from '../../common/utils/timezone.utils';
+import { readerTimeZone } from '../../common/utils/timezone.utils';
 import { isSemverNewer } from '../../common/utils/semver.utils';
 import { KOREADER_CLIENT_LABEL, KoreaderRepository, type DeviceProgressUpsert } from './koreader.repository';
 import { KoreaderChapterService } from './koreader-chapter.service';
@@ -230,7 +230,7 @@ export class KoreaderService {
       { percentage: data.percentage, progress: data.progress, device, deviceId, timestamp: data.timestamp },
       {
         receivedAt: new Date(startedAt),
-        timeZone: resolveTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC'),
+        timeZone: readerTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC'),
       },
     );
 

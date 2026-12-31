@@ -6,7 +6,7 @@ import type { ReadStatus, UserBookStatus } from '@bookorbit/types';
 import type { RequestUser } from '../../common/types/request-user';
 import { mapWithConcurrency } from '../../common/utils/batch.utils';
 import { sanitizeLogValue } from '../../common/utils/log-sanitize.utils';
-import { isDateKey, resolveTimeZone, toDateKeyInTimeZone } from '../../common/utils/timezone.utils';
+import { isDateKey, readerTimeZone, toDateKeyInTimeZone } from '../../common/utils/timezone.utils';
 import { ACHIEVEMENT_EVENT_BOOK_RATING_CHANGED, AchievementEventsService } from '../achievement/achievement-events.service';
 import { UserBookNoteService, type UserBookNoteDto } from '../user-book-note/user-book-note.service';
 import { BookService } from '../book/book.service';
@@ -200,7 +200,7 @@ export class KoreaderPluginService {
         ratingWrites: new Map<number, number | null>(),
         noteWrites: new Map<number, string | null>(),
         appliedAt: new Date(),
-        timeZone: resolveTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC'),
+        timeZone: readerTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC'),
       };
 
       // Several input entries can resolve to one book (duplicate hashes, or different
@@ -278,7 +278,7 @@ export class KoreaderPluginService {
         user.id,
         entries,
         { device: dto.deviceModel, deviceId: dto.deviceId },
-        resolveTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC'),
+        readerTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC'),
       );
 
       this.logger.log(

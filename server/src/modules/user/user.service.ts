@@ -7,7 +7,7 @@ import type { PasswordResetLink, ProvisioningMethod, UserAttentionResponse, User
 
 import type { RequestUser } from '../../common/types/request-user';
 import { sanitizeLogValue } from '../../common/utils/log-sanitize.utils';
-import { resolveTimeZone } from '../../common/utils/timezone.utils';
+import { readerTimeZone } from '../../common/utils/timezone.utils';
 import { ContentFilterRepository } from './content-filter.repository';
 import { CreateUserDto } from './dto/create-user.dto';
 import { CreateSharedUserDto } from './dto/create-shared-user.dto';
@@ -253,8 +253,8 @@ export class UserService {
     previousSettings: Record<string, unknown> | null,
     nextSettings: Record<string, unknown> | null,
   ): Promise<void> {
-    const previousTimeZone = resolveTimeZone(previousSettings?.['timezone'], 'UTC');
-    const nextTimeZone = resolveTimeZone(nextSettings?.['timezone'], 'UTC');
+    const previousTimeZone = readerTimeZone(previousSettings?.['timezone'], 'UTC');
+    const nextTimeZone = readerTimeZone(nextSettings?.['timezone'], 'UTC');
 
     const event = 'user.reading_stats_rebuild';
     const startedAt = Date.now();

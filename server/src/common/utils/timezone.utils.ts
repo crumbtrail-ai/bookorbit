@@ -50,7 +50,7 @@ export function isValidTimeZone(timeZone: string): boolean {
   }
 }
 
-export function resolveTimeZone(value: unknown, fallback = 'UTC'): string {
+export function readerTimeZone(value: unknown, fallback = 'UTC'): string {
   if (typeof value !== 'string') return fallback;
   const normalized = value.trim();
   if (!normalized) return fallback;
@@ -59,7 +59,7 @@ export function resolveTimeZone(value: unknown, fallback = 'UTC'): string {
 
 export function resolveSystemTimeZone(): string {
   try {
-    return resolveTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    return readerTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
   } catch {
     return 'UTC';
   }

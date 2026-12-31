@@ -8,7 +8,7 @@ import { StatsCache } from '../../common/cache/stats-cache';
 import { cawpileRating, type CawpileInput } from '../../common/utils/cawpile.utils';
 import { principalCacheKey, type RequestUser } from '../../common/types/request-user';
 import { sanitizeLogValue } from '../../common/utils/log-sanitize.utils';
-import { resolveTimeZone } from '../../common/utils/timezone.utils';
+import { readerTimeZone } from '../../common/utils/timezone.utils';
 import { BookService } from '../book/book.service';
 import {
   READING_ATTEMPT_CHANGED,
@@ -62,7 +62,7 @@ export class ReadingHistoryService implements OnModuleInit, OnModuleDestroy {
       userId: user.id,
       libraryIds: libraryId === undefined ? visible : visible === null || visible.includes(libraryId) ? [libraryId] : [],
       contentFilters: user.isSuperuser ? undefined : user.contentFilters,
-      timeZone: resolveTimeZone(user.settings?.timezone),
+      timeZone: readerTimeZone(user.settings?.timezone),
     };
   }
 

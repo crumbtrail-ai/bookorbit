@@ -9,7 +9,7 @@ import { StatsCache } from '../../common/cache/stats-cache';
 import type { RequestUser } from '../../common/types/request-user';
 import { sanitizeLogValue } from '../../common/utils/log-sanitize.utils';
 import { addDateKeyDays } from '../../common/utils/reading-daily-stats.utils';
-import { resolveTimeZone, toDateKeyInTimeZone, toTimeZoneStartOfDay } from '../../common/utils/timezone.utils';
+import { readerTimeZone, toDateKeyInTimeZone, toTimeZoneStartOfDay } from '../../common/utils/timezone.utils';
 import { ReadingHistoryService } from '../reading-history/reading-history.service';
 import {
   READING_ATTEMPT_CHANGED,
@@ -73,7 +73,7 @@ export class YearReviewService implements OnModuleInit, OnModuleDestroy {
   }
 
   async getYear(user: RequestUser, year: number, now = new Date()): Promise<YearReviewResponse> {
-    const timeZone = resolveTimeZone(user.settings?.timezone, 'UTC');
+    const timeZone = readerTimeZone(user.settings?.timezone, 'UTC');
     const today = toDateKeyInTimeZone(now, timeZone);
     const currentYear = Number(today.slice(0, 4));
     if (!Number.isInteger(year) || year < YEAR_REVIEW_MIN_YEAR || year > currentYear) {

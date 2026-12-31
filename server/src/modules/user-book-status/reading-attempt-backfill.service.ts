@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import type { ReadingAttemptOutcome } from '@bookorbit/types';
 
-import { resolveTimeZone, toDateKeyInTimeZone } from '../../common/utils/timezone.utils';
+import { readerTimeZone, toDateKeyInTimeZone } from '../../common/utils/timezone.utils';
 import { sanitizeLogValue } from '../../common/utils/log-sanitize.utils';
 import { ReadingAttemptRepository } from './reading-attempt.repository';
 
@@ -25,7 +25,7 @@ export class ReadingAttemptBackfillService implements OnApplicationBootstrap {
 
         await this.repository.transaction(async (tx) => {
           for (const row of rows) {
-            const timezone = resolveTimeZone((row.settings as { timezone?: unknown } | null)?.timezone, 'UTC');
+            const timezone = readerTimeZone((row.settings as { timezone?: unknown } | null)?.timezone, 'UTC');
             const startedOn = row.startedAt ? toDateKeyInTimeZone(row.startedAt, timezone) : null;
             const endedOn = row.finishedAt ? toDateKeyInTimeZone(row.finishedAt, timezone) : null;
 

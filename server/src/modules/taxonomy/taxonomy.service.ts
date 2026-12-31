@@ -13,7 +13,7 @@ import type {
 } from '@bookorbit/types';
 import { MAX_OFFSET_ROWS, isOffsetWithinLimit } from '../../common/constants/pagination.constants';
 import type { RequestUser } from '../../common/types/request-user';
-import { resolveTimeZone } from '../../common/utils/timezone.utils';
+import { readerTimeZone } from '../../common/utils/timezone.utils';
 import { BookService } from '../book/book.service';
 import type { BookListingQuery, ResolvedBookListing } from '../book/book-listing.registry';
 import { BookQueryBuilder } from '../book/book-query-builder.service';
@@ -194,7 +194,7 @@ export class TaxonomyService {
   }
 
   private timeZone(user: RequestUser): string {
-    return resolveTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
+    return readerTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
   }
 
   private notFound(kind: TaxonomyKind): NotFoundException {

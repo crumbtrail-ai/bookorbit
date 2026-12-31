@@ -4,7 +4,7 @@ import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { ReadingAttemptOutcome } from '@bookorbit/types';
 
 import { addDateKeyDays } from '../../common/utils/reading-daily-stats.utils';
-import { resolveTimeZone, toDateKeyInTimeZone, toTimeZoneStartOfDay } from '../../common/utils/timezone.utils';
+import { readerTimeZone, toDateKeyInTimeZone, toTimeZoneStartOfDay } from '../../common/utils/timezone.utils';
 import { DB } from '../../db';
 import { workKeySql } from '../../db/book-work-key';
 import { postgresTimeZone } from '../../db/postgres-timezone';
@@ -288,7 +288,7 @@ export class AchievementRepository {
 
   async findUserTimeZone(userId: number): Promise<string> {
     const [row] = await this.db.select({ settings: users.settings }).from(users).where(eq(users.id, userId)).limit(1);
-    return resolveTimeZone((row?.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
+    return readerTimeZone((row?.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
   }
 
   async countFinishedBooks(userId: number, cutoff: AchievementCutoff | null): Promise<number> {

@@ -10,7 +10,7 @@ import type {
 } from '@bookorbit/types';
 
 import { addDateKeyDays } from '../../common/utils/reading-daily-stats.utils';
-import { resolveTimeZone, toDateKeyInTimeZone } from '../../common/utils/timezone.utils';
+import { readerTimeZone, toDateKeyInTimeZone } from '../../common/utils/timezone.utils';
 
 // ── Date Helpers ─────────────────────────────────────────────────────
 
@@ -29,7 +29,7 @@ export interface ReaderClock {
 }
 
 export function resolveReaderClock(timeZoneSetting: unknown, now: Date = new Date()): ReaderClock {
-  const timeZone = resolveTimeZone(timeZoneSetting, 'UTC');
+  const timeZone = readerTimeZone(timeZoneSetting, 'UTC');
   const today = toDateKeyInTimeZone(now, timeZone);
   return { timeZone, today, year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) };
 }

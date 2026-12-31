@@ -11,7 +11,7 @@ import {
 } from '@bookorbit/types';
 import { BookChangesService } from '../../common/book-changes/book-changes.service';
 import { sanitizeLogValue } from '../../common/utils/log-sanitize.utils';
-import { resolveTimeZone } from '../../common/utils/timezone.utils';
+import { readerTimeZone } from '../../common/utils/timezone.utils';
 import type { RequestUser } from '../../common/types/request-user';
 import { normalizeIconValue } from '../../common/utils/icon-value.utils';
 import type { Collection as CollectionRow } from '../../db/schema/collections';
@@ -95,7 +95,7 @@ export class CollectionService {
 
   private async buildViewerBookWhere(user: RequestUser): Promise<SQL | undefined> {
     const libraryIds = await this.libraryService.findAccessibleLibraryIds(user);
-    const timeZone = resolveTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
+    const timeZone = readerTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
     return this.queryBuilder.buildWhere(undefined, {
       accessibleLibraryIds: libraryIds,
       userId: user.id,
@@ -198,8 +198,8 @@ export class CollectionService {
       await this.collectionRepo.update(id, existing.userId, {
         ...(dto.name !== undefined && { name: dto.name }),
         ...(dto.icon !== undefined && { icon }),
-        ...(dto.description !== undefined && { description: dto.description }),
-        ...(dto.isPublic !== undefined && { isPublic: dto.isPublic }),
+        ...(dto.description && { description: dto.description }),
+        ...(dto.isPublic && { isPublic: dto.isPublic }),
         ...(dto.coverAspectRatio !== undefined && { coverAspectRatio: dto.coverAspectRatio }),
         ...(dto.syncToKobo !== undefined && { syncToKobo: dto.syncToKobo }),
       });
@@ -347,7 +347,7 @@ export class CollectionService {
 
   async queryJumpBuckets(id: number, user: RequestUser, query: JumpBucketsQuery): Promise<JumpBucketsResponse> {
     const where = await this.buildBooksWhere(id, user, query);
-    const timeZone = resolveTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
+    const timeZone = readerTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
     return this.bookService.executeJumpBucketsQuery(user.id, where, query, timeZone);
   }
 
@@ -368,7 +368,7 @@ export class CollectionService {
     const libraryIds = libraryIdsRestriction
       ? accessibleLibraryIds.filter((libraryId) => libraryIdsRestriction.includes(libraryId))
       : accessibleLibraryIds;
-    const timeZone = resolveTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
+    const timeZone = readerTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
     const filterWhere = this.queryBuilder.buildWhere(query.filter, {
       accessibleLibraryIds: libraryIds,
       userId: user.id,
