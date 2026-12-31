@@ -1,0 +1,134 @@
+# The team's own deployment: the app is built from this checkout.
+#
+#   cp .env.example .env   # then fill in the secrets it names
+#   docker compose -f compose.live.yml up -d --build
+#
+# Mail goes to a local mailbox (http://localhost:20602), and "outside" stands in for the book catalogues,
+# webhook receivers and AI model this library is connected to.
+name: bookorbit
+
+services:
+  postgres:
+    # Check existing databases before switching Debian releases. See docs/POSTGRES_COLLATION.md.
+    image: pgvector/pgvector:pg18-trixie
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-bookorbit}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bookorbit}
+      POSTGRES_DB: ${POSTGRES_DB:-bookorbit}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  mail:
+    image: axllent/mailpit:v1.27
+    restart: unless-stopped
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+    ports:
+      - "127.0.0.1:20602:8025"
+
+  outside:
+    image: bookorbit-outside:live
+    build: deploy/outside
+    restart: unless-stopped
+    environment:
+      OUTSIDE_HOSTS: &outside-hosts hooks.library.example.com,ai.library.example.com,api.github.com,github.com,raw.githubusercontent.com,www.googleapis.com,books.google.com,openlibrary.org,covers.openlibrary.org,itunes.apple.com,api.hardcover.app,api.audnex.us,www.goodreads.com,api.telegram.org,readwise.io
+    volumes:
+      - outside-ca:/ca
+      - outside-keys:/keys
+    networks:
+      default:
+        aliases:
+          - hooks.library.example.com
+          - ai.library.example.com
+          - api.github.com
+          - github.com
+          - raw.githubusercontent.com
+          - www.googleapis.com
+          - books.google.com
+          - openlibrary.org
+          - covers.openlibrary.org
+          - itunes.apple.com
+          - api.hardcover.app
+          - api.audnex.us
+          - www.goodreads.com
+          - api.telegram.org
+          - readwise.io
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/_health"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "127.0.0.1:20603:8080"
+
+  # The app runs as PUID:PGID and leaves the ownership of the books folder alone, so a new volume is handed to it here.
+  books-owner:
+    image: python:3.13-alpine
+    restart: "no"
+    command: ["sh", "-c", "chown 1000:1000 /books && mkdir -p /books/novels /books/science /books/kids /books/audio && chown 1000:1000 /books/*"]
+    volumes:
+      - books:/books
+
+  app:
+    image: bookorbit:live
+    build: .
+    restart: unless-stopped
+    init: true
+    ports:
+      - "20600:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: ${POSTGRES_USER:-bookorbit}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bookorbit}
+      POSTGRES_DB: ${POSTGRES_DB:-bookorbit}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      SETUP_BOOTSTRAP_TOKEN: ${SETUP_BOOTSTRAP_TOKEN:?set SETUP_BOOTSTRAP_TOKEN in .env}
+      EMAIL_ENCRYPTION_KEY: ${EMAIL_ENCRYPTION_KEY:?set EMAIL_ENCRYPTION_KEY in .env}
+      AI_ENCRYPTION_KEY: ${AI_ENCRYPTION_KEY:?set AI_ENCRYPTION_KEY in .env}
+      BOOK_REQUEST_ENCRYPTION_KEY: ${BOOK_REQUEST_ENCRYPTION_KEY:?set BOOK_REQUEST_ENCRYPTION_KEY in .env}
+      NOTIFICATION_ENCRYPTION_KEY: ${NOTIFICATION_ENCRYPTION_KEY:?set NOTIFICATION_ENCRYPTION_KEY in .env}
+      APP_URL: ${APP_URL:-http://localhost:20600}
+      CLIENT_URL: ${APP_URL:-http://localhost:20600}
+      TZ: UTC
+      PUID: 1000
+      PGID: 1000
+      LIBRARY_BROWSE_ROOT: /books
+      NODE_EXTRA_CA_CERTS: /outside-ca/ca.pem
+    depends_on:
+      postgres:
+        condition: service_healthy
+      outside:
+        condition: service_healthy
+      books-owner:
+        condition: service_completed_successfully
+    volumes:
+      - books:/books
+      - app-data:/data
+      - outside-ca:/outside-ca:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 30s
+
+volumes:
+  postgres-data:
+  books:
+  app-data:
+  outside-ca:
+  outside-keys:
