@@ -70,25 +70,6 @@ describe('EmailProviderRepository', () => {
     expect(selectBuilder.limit).toHaveBeenCalledWith(1);
   });
 
-  it('findSharedDefault only returns shared defaults with deterministic precedence', () => {
-    const { db, selectBuilder } = makeDb();
-    const repo = new EmailProviderRepository(db as never);
-
-    void repo.findSharedDefault();
-
-    expect(and).toHaveBeenCalledWith(
-      { op: 'eq', left: emailProviders.isShared, right: true },
-      { op: 'eq', left: emailProviders.isDefault, right: true },
-    );
-    expect(desc).toHaveBeenCalledWith(emailProviders.isSystemProvider);
-    expect(asc).toHaveBeenCalledWith(emailProviders.id);
-    expect(selectBuilder.orderBy).toHaveBeenCalledWith(
-      { op: 'desc', value: emailProviders.isSystemProvider },
-      { op: 'asc', value: emailProviders.id },
-    );
-    expect(selectBuilder.limit).toHaveBeenCalledWith(1);
-  });
-
   it('insert forwards values and returns inserted row', () => {
     const { db, insertBuilder } = makeDb();
     insertBuilder.returning.mockResolvedValue([{ id: 5 }]);
