@@ -435,17 +435,14 @@ describe('UserStatisticsRepository', () => {
       return { calls, repo: new UserStatisticsRepository(drizzle({ client: fakeClient as never, schema }) as never) };
     }
 
-    it('groups rhythm by local weekday and hour with the zone bound as a parameter', async () => {
+    it('groups rhythm by weekday and hour', async () => {
       const { execute, repo } = executeRepo([{ dayOfWeek: '2', hour: '21', readingSeconds: '1800', listeningSeconds: 600, sessionsCount: '3' }]);
 
-      await expect(repo.getReadingRhythmCells(5, [2], 'America/New_York', since, until)).resolves.toEqual([
+      await expect(repo.getReadingRhythmCells(5, [2], since, until)).resolves.toEqual([
         { dayOfWeek: 2, hour: 21, readingSeconds: 1800, listeningSeconds: 600, sessionsCount: 3 },
       ]);
 
-      const { text, params } = compiled(execute);
-      expect(text).toMatch(/\("reading_sessions"\."started_at" at time zone \$\d+\)/);
-      expect(text).not.toContain('America/New_York');
-      expect(params).toContain('America/New_York');
+      const { text } = compiled(execute);
       expect(text).toContain('"books"."library_id" in');
       expect(text).toContain('"reading_sessions"."duration_seconds" > 0');
       expect(text).toContain('group by 1, 2');
@@ -454,7 +451,7 @@ describe('UserStatisticsRepository', () => {
     it('reads nothing when no library is in scope', async () => {
       const { execute, repo } = executeRepo([]);
 
-      await repo.getReadingRhythmCells(5, [], 'UTC', since, until);
+      await repo.getReadingRhythmCells(5, [], since, until);
       await repo.getStopFunnels(5, [], undefined, since, until, 99);
 
       expect(compiled(execute, 0).text).toContain('and false');

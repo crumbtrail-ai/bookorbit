@@ -434,7 +434,6 @@ describe('UserStatisticsService My Reading routes', () => {
     expect(repo.getReadingRhythmCells).toHaveBeenCalledWith(
       7,
       [1, 2],
-      'Asia/Tokyo',
       new Date('2024-12-31T15:00:00.000Z'),
       new Date('2025-12-31T15:00:00.000Z'),
     );

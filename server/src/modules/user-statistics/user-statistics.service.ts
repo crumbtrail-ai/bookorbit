@@ -1109,7 +1109,7 @@ export class UserStatisticsService implements OnModuleInit, OnModuleDestroy {
 
     return this.cachedReadingStats('reading-rhythm', user, query, this.periodCacheParams(period), async (libraryIds) => {
       const range = this.periodRange(period);
-      const cells = await this.repo.getReadingRhythmCells(user.id, libraryIds, period.timezone, range.start, range.end);
+      const cells = await this.repo.getReadingRhythmCells(user.id, libraryIds, range.start, range.end);
       return { period, cells: cells.filter((cell) => cell.sessionsCount > 0) };
     });
   }
