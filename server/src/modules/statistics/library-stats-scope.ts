@@ -5,7 +5,7 @@ import type { ContentFilterRules, GroupRule } from '@bookorbit/types';
 import type { LibraryScopeService } from '../../common/library-scope/library-scope.service';
 import { withoutHiddenLibraries } from '../../common/library-visibility/library-visibility';
 import type { RequestUser } from '../../common/types/request-user';
-import { resolveTimeZone } from '../../common/utils/timezone.utils';
+import { readerTimeZone } from '../../common/utils/timezone.utils';
 import { books } from '../../db/schema';
 import type { BookQueryBuilder } from '../book/book-query-builder.service';
 
@@ -27,7 +27,7 @@ export async function resolveStatisticsLibraryIds(
 }
 
 export function statisticsTimeZone(user: RequestUser): string {
-  return resolveTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
+  return readerTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
 }
 
 export function statisticsContentFilters(user: RequestUser): ContentFilterRules | undefined {

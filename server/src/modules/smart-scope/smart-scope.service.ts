@@ -8,7 +8,7 @@ import { excludeAudioOnlyBooks } from '../../common/utils/audio-only-book-sql.ut
 import { mapWithConcurrency } from '../../common/utils/batch.utils';
 import { normalizeIconValue } from '../../common/utils/icon-value.utils';
 import { sanitizeLogValue } from '../../common/utils/log-sanitize.utils';
-import { resolveTimeZone } from '../../common/utils/timezone.utils';
+import { readerTimeZone } from '../../common/utils/timezone.utils';
 import type { SmartScope } from '../../db/schema/smart-scopes';
 import { BookService } from '../book/book.service';
 import type { BookListingQuery, ResolvedBookListing } from '../book/book-listing.registry';
@@ -113,7 +113,7 @@ export class SmartScopeService {
       const filter = validateGroupRule(smartScope.filter);
       if (!filter) return { ...response, bookCount: 0, workCount: 0 };
       const libraryIds = accessibleLibraryIds ?? (await this.libraryService.findAccessibleLibraryIds(user));
-      const timeZone = resolveTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
+      const timeZone = readerTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
       const where = this.queryBuilder.buildWhere(filter, {
         accessibleLibraryIds: libraryIds,
         userId: user.id,
@@ -300,7 +300,7 @@ export class SmartScopeService {
     }
     // Eligibility is validated by the book service against effectiveQuery.sort,
     // i.e. after the scope's defaultSort has been resolved.
-    const timeZone = resolveTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
+    const timeZone = readerTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
     return this.bookService.executeJumpBucketsQuery(user.id, prepared.where, prepared.effectiveQuery, timeZone, {
       seriesSelectionFilter: query.filter,
     });
@@ -327,7 +327,7 @@ export class SmartScopeService {
     const accessibleLibraryIds = await this.libraryService.findAccessibleLibraryIds(user);
     const restriction = libraryIdsRestriction ? new Set(libraryIdsRestriction) : undefined;
     const restrictedLibraryIds = restriction ? accessibleLibraryIds.filter((libraryId) => restriction.has(libraryId)) : accessibleLibraryIds;
-    const timeZone = resolveTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
+    const timeZone = readerTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
     const filter = this.combineFilters(scopeFilter, query.filter);
     const effectiveQuery: T = {
       ...query,

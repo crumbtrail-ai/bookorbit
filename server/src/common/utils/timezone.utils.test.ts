@@ -5,7 +5,7 @@ import {
   isDateKey,
   isValidTimeZone,
   resolveSystemTimeZone,
-  resolveTimeZone,
+  readerTimeZone,
   toDateKeyInTimeZone,
   toTimeZoneStartOfDay,
 } from './timezone.utils';
@@ -22,11 +22,11 @@ describe('timezone utils', () => {
   });
 
   it('resolves timezone from user value with UTC fallback', () => {
-    expect(resolveTimeZone('America/New_York')).toBe('America/New_York');
-    expect(resolveTimeZone('Invalid/Zone')).toBe('UTC');
-    expect(resolveTimeZone('')).toBe('UTC');
-    expect(resolveTimeZone(undefined)).toBe('UTC');
-    expect(resolveTimeZone('Invalid/Zone', 'America/Denver')).toBe('America/Denver');
+    expect(readerTimeZone('America/New_York')).toBe('America/New_York');
+    expect(readerTimeZone('Invalid/Zone')).toBe('UTC');
+    expect(readerTimeZone('')).toBe('UTC');
+    expect(readerTimeZone(undefined)).toBe('UTC');
+    expect(readerTimeZone('Invalid/Zone', 'America/Denver')).toBe('America/Denver');
   });
 
   it('falls back to UTC when the system timezone is unusable', () => {

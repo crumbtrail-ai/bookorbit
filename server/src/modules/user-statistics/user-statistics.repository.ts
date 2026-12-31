@@ -26,7 +26,7 @@ import {
 } from '../../common/utils/reading-daily-stats.utils';
 import { buildContentFilterClauses } from '../../common/utils/content-filter-sql.utils';
 import { magazineIssue, magazineIssueSql, type MagazineIssueRow } from '../../common/utils/published-date-precision.utils';
-import { resolveTimeZone } from '../../common/utils/timezone.utils';
+import { readerTimeZone } from '../../common/utils/timezone.utils';
 import { DB } from '../../db';
 import { workKeySql } from '../../db/book-work-key';
 import { readingSessionEditMark } from '../../db/reading-session-edits';
@@ -1459,7 +1459,7 @@ export class UserStatisticsRepository {
         `);
         deleted += Number((deleteResult as { rowCount?: number }).rowCount ?? 0);
 
-        const timeZone = resolveTimeZone((group.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
+        const timeZone = readerTimeZone((group.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
         const range = getDayRangeForDateKeys([sinceDay], timeZone);
         if (!range) continue;
 
@@ -1512,7 +1512,7 @@ export class UserStatisticsRepository {
   async getUserTimeZone(userId: number): Promise<string | null> {
     const [row] = await this.db.select({ settings: users.settings }).from(users).where(eq(users.id, userId)).limit(1);
     if (!row) return null;
-    return resolveTimeZone((row.settings as { timezone?: unknown } | null)?.timezone, 'UTC');
+    return readerTimeZone((row.settings as { timezone?: unknown } | null)?.timezone, 'UTC');
   }
 
   /**
@@ -1527,7 +1527,7 @@ export class UserStatisticsRepository {
    * been reading; their session list is not.
    */
   async rebuildDailyStatsForUser(userId: number, timeZone: string): Promise<{ deleted: number; inserted: number; libraries: number }> {
-    const resolvedTimeZone = resolveTimeZone(timeZone, 'UTC');
+    const resolvedTimeZone = readerTimeZone(timeZone, 'UTC');
 
     return this.db.transaction(async (tx) => {
       const [statLibraries, sessionLibraries] = await Promise.all([

@@ -4,7 +4,7 @@ import { formatInTimeZone, fromZonedTime } from 'date-fns-tz';
 
 import type { RequestUser } from '../../common/types/request-user';
 import { sanitizeLogValue } from '../../common/utils/log-sanitize.utils';
-import { resolveTimeZone } from '../../common/utils/timezone.utils';
+import { readerTimeZone } from '../../common/utils/timezone.utils';
 import type { AnnotationPosition, AnnotationRow } from '../../db/schema';
 import { drawerFromStyle, koreaderColorFromHex } from '../annotation/annotation-style-map';
 import { AnnotationSyncService, formatDeviceDatetime, type IncomingDeviceAnnotation, type IngestResult } from '../annotation/annotation-sync.service';
@@ -129,7 +129,7 @@ export class KoreaderAnnotationExchangeService {
       const hashes = [...new Set(dto.books.map((book) => book.hash.toLowerCase()))];
       const matches = await this.koreaderRepo.resolveBookFilesByHashes(hashes, accessibleLibraryIds, user.id);
       const deviceClockOffsetMs = this.deviceClockOffsetMs(dto.deviceTime);
-      const timeZone = resolveTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
+      const timeZone = readerTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
 
       const results: ExchangeBookResult[] = [];
       const unmatched: string[] = [];

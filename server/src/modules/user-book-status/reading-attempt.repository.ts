@@ -6,7 +6,7 @@ import type { ReadingAttemptOrigin, ReadingAttemptOutcome, ReadStatus, ReadStatu
 import { cawpileSelection } from '../../common/utils/cawpile.utils';
 import { buildSessionIdPrefix } from '../../common/utils/koreader-session-id.utils';
 import { minimumProgressAtThreshold, OPENING_PROGRESS_PERCENT } from '../../common/utils/progress-threshold.utils';
-import { resolveTimeZone } from '../../common/utils/timezone.utils';
+import { readerTimeZone } from '../../common/utils/timezone.utils';
 import { DB } from '../../db';
 import { postgresTimeZone } from '../../db/postgres-timezone';
 import * as schema from '../../db/schema';
@@ -380,7 +380,7 @@ export class ReadingAttemptRepository {
 
   async findUserTimeZone(tx: Tx, userId: number): Promise<string> {
     const [row] = await tx.select({ settings: users.settings }).from(users).where(eq(users.id, userId)).limit(1);
-    return resolveTimeZone((row?.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
+    return readerTimeZone((row?.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
   }
 
   /**
@@ -404,7 +404,7 @@ export class ReadingAttemptRepository {
     return (result.rows as { user_id: number | string; book_id: number | string; settings: unknown }[]).map((row) => ({
       userId: Number(row.user_id),
       bookId: Number(row.book_id),
-      timeZone: resolveTimeZone((row.settings as { timezone?: unknown } | null)?.timezone, 'UTC'),
+      timeZone: readerTimeZone((row.settings as { timezone?: unknown } | null)?.timezone, 'UTC'),
     }));
   }
 

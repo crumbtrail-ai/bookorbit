@@ -40,7 +40,7 @@ import { isOriginalPublishedYear, normalizePublishedDate, publishedYearFromDateK
 import { buildPatternTokens } from '../../common/utils/pattern-tokens.utils';
 import { SeriesExpectedCountService } from '../../common/services/series-expected-count.service';
 import { SeriesMembershipService } from '../../common/services/series-membership.service';
-import { isDateKey, resolveTimeZone, toDateKeyInTimeZone, toTimeZoneStartOfDay } from '../../common/utils/timezone.utils';
+import { isDateKey, readerTimeZone, toDateKeyInTimeZone, toTimeZoneStartOfDay } from '../../common/utils/timezone.utils';
 import { extractEpubMetadata } from '../metadata/lib/epub';
 import { extractAudioMetadata } from '../metadata/extractors/audio.extractor';
 import { extractCbzMetadata, extractCbrMetadata, extractCb7Metadata } from '../metadata/lib/cbz-metadata';
@@ -3142,7 +3142,7 @@ export class BookService {
 
   private resolveUserTimeZone(user: RequestUser): string {
     const timezoneValue = (user.settings as { timezone?: unknown } | undefined)?.timezone;
-    return resolveTimeZone(timezoneValue, 'UTC');
+    return readerTimeZone(timezoneValue, 'UTC');
   }
 
   private parseManualReadDateInput(

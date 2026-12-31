@@ -13,7 +13,7 @@ import { KoreaderDeviceDirectoryService } from '../../common/koreader-devices/ko
 import type { RequestUser } from '../../common/types/request-user';
 import { isMeaningfulReadingSession, MIN_MEANINGFUL_READING_SECONDS, OPENING_PROGRESS_PERCENT } from '../../common/utils/progress-threshold.utils';
 import { sanitizeLogValue } from '../../common/utils/log-sanitize.utils';
-import { resolveTimeZone } from '../../common/utils/timezone.utils';
+import { readerTimeZone } from '../../common/utils/timezone.utils';
 import { BookService } from '../book/book.service';
 import { AchievementEventsService, ACHIEVEMENT_EVENT_READING_SESSION_SAVED } from '../achievement/achievement-events.service';
 import { ReadingSessionRelinkService } from '../user-book-status/reading-session-relink.service';
@@ -45,7 +45,7 @@ export class ReadingSessionService {
   ) {}
 
   private resolveUserTimeZone(user: RequestUser): string {
-    return resolveTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
+    return readerTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
   }
 
   async save(
@@ -122,7 +122,7 @@ export class ReadingSessionService {
           endedAt,
           progressDelta: dto.progressDelta ?? null,
           endProgress: dto.endProgress ?? null,
-          timezone: resolveTimeZone((user.settings as unknown as UserSettings)?.timezone, 'UTC'),
+          timezone: readerTimeZone((user.settings as unknown as UserSettings)?.timezone, 'UTC'),
           source,
         });
       }

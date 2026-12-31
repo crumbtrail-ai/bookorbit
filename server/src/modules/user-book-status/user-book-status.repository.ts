@@ -3,7 +3,7 @@ import { and, eq, inArray, max, min } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
 import { DB } from '../../db';
-import { resolveTimeZone } from '../../common/utils/timezone.utils';
+import { readerTimeZone } from '../../common/utils/timezone.utils';
 import * as schema from '../../db/schema';
 import { readingSessions, userBookStatus, users } from '../../db/schema';
 import type { ReadStatus, ReadStatusSource } from '@bookorbit/types';
@@ -60,7 +60,7 @@ export class UserBookStatusRepository {
    */
   async findUserTimeZone(userId: number): Promise<string> {
     const [row] = await this.db.select({ settings: users.settings }).from(users).where(eq(users.id, userId)).limit(1);
-    return resolveTimeZone((row?.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
+    return readerTimeZone((row?.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
   }
 
   async findByBookIds(userId: number, bookIds: number[]) {

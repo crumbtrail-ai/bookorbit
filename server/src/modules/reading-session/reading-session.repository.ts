@@ -19,7 +19,7 @@ import {
   splitReadingSessionByDay,
   type ReadingDailyStatsSegment,
 } from '../../common/utils/reading-daily-stats.utils';
-import { resolveTimeZone, toDateKeyInTimeZone } from '../../common/utils/timezone.utils';
+import { readerTimeZone, toDateKeyInTimeZone } from '../../common/utils/timezone.utils';
 import { DB } from '../../db';
 import { bookLastReadSql } from '../../db/book-last-read';
 import {
@@ -1005,7 +1005,7 @@ export class ReadingSessionRepository {
 
       const affected = new Map<string, { userId: number; libraryId: number; timeZone: string; days: Set<string> }>();
       for (const row of rows) {
-        const timeZone = resolveTimeZone((row.userSettings as { timezone?: unknown } | null)?.timezone, 'UTC');
+        const timeZone = readerTimeZone((row.userSettings as { timezone?: unknown } | null)?.timezone, 'UTC');
         const key = `${row.userId}:${row.libraryId}`;
         const group = affected.get(key) ?? { userId: row.userId, libraryId: row.libraryId, timeZone, days: new Set<string>() };
         for (const day of getReadingSessionDayKeys(

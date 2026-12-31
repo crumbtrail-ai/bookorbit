@@ -57,7 +57,7 @@ import {
 import type { RequestUser } from '../../common/types/request-user';
 import { StatsCache } from '../../common/cache/stats-cache';
 import { addDateKeyDays, getDayRangeForDateKeys, splitReadingSessionByDay } from '../../common/utils/reading-daily-stats.utils';
-import { cachedDateTimeFormat, isDateKey, resolveTimeZone, toDateKeyInTimeZone } from '../../common/utils/timezone.utils';
+import { cachedDateTimeFormat, isDateKey, readerTimeZone, toDateKeyInTimeZone } from '../../common/utils/timezone.utils';
 import type { ActivityCalendarQueryDto } from './dto/activity-calendar-query.dto';
 import type { ActivityCompletionSpeedQueryDto } from './dto/activity-completion-speed-query.dto';
 import type { ActivityDayQueryDto } from './dto/activity-day-query.dto';
@@ -326,7 +326,7 @@ export class UserStatisticsService implements OnModuleInit, OnModuleDestroy {
   }
 
   async getActivityOverview(user: RequestUser, query: UserStatisticsFilterQueryDto): Promise<ActivityOverviewResponse> {
-    const timeZone = resolveTimeZone(user.settings?.timezone, 'UTC');
+    const timeZone = readerTimeZone(user.settings?.timezone, 'UTC');
     const today = toDateKeyInTimeZone(new Date(), timeZone);
     const year = Number(today.slice(0, 4));
     const key = this.buildUserCacheKey('activity-overview', user, {
@@ -528,7 +528,7 @@ export class UserStatisticsService implements OnModuleInit, OnModuleDestroy {
   }
 
   async getActivityCalendar(user: RequestUser, year: number, query: ActivityCalendarQueryDto): Promise<ActivityCalendarResponse> {
-    const timeZone = resolveTimeZone(user.settings?.timezone, 'UTC');
+    const timeZone = readerTimeZone(user.settings?.timezone, 'UTC');
     const currentYear = Number(toDateKeyInTimeZone(new Date(), timeZone).slice(0, 4));
     if (!Number.isInteger(year) || year < 1970 || year > currentYear) throw new BadRequestException('Invalid activity year');
     const key = this.buildUserCacheKey('activity-calendar', user, {
@@ -567,7 +567,7 @@ export class UserStatisticsService implements OnModuleInit, OnModuleDestroy {
 
   async getActivityDay(user: RequestUser, day: string, query: ActivityDayQueryDto): Promise<ActivityDayDetailResponse> {
     if (!isDateKey(day)) throw new BadRequestException('Invalid activity day');
-    const timeZone = resolveTimeZone(user.settings?.timezone, 'UTC');
+    const timeZone = readerTimeZone(user.settings?.timezone, 'UTC');
     const libraryIds = this.repo.resolveActivityLibraryIds(await this.statsLibraryIds(user, query.libraryIds), query.libraryIds);
     const range = getDayRangeForDateKeys([day], timeZone)!;
     const totals = this.emptyActivityDay(day);
@@ -604,7 +604,7 @@ export class UserStatisticsService implements OnModuleInit, OnModuleDestroy {
   }
 
   async getActivitySessionPatterns(user: RequestUser, query: UserStatisticsFilterQueryDto): Promise<ActivitySessionPatternsResponse> {
-    const timeZone = resolveTimeZone(user.settings?.timezone, 'UTC');
+    const timeZone = readerTimeZone(user.settings?.timezone, 'UTC');
     const today = toDateKeyInTimeZone(new Date(), timeZone);
     const startDay = addDateKeyDays(today, -(ACTIVITY_DETAILS_WINDOW_DAYS - 1));
     const key = this.buildUserCacheKey('activity-session-patterns', user, {
@@ -664,7 +664,7 @@ export class UserStatisticsService implements OnModuleInit, OnModuleDestroy {
   }
 
   async getActivityCompletionSpeed(user: RequestUser, query: ActivityCompletionSpeedQueryDto): Promise<ActivityCompletionSpeedResponse> {
-    const timeZone = resolveTimeZone(user.settings?.timezone, 'UTC');
+    const timeZone = readerTimeZone(user.settings?.timezone, 'UTC');
     const today = toDateKeyInTimeZone(new Date(), timeZone);
     const startDay = addDateKeyDays(today, -(ACTIVITY_DETAILS_LONG_WINDOW_DAYS - 1));
     const selectedFormat = query.format?.trim().toUpperCase() || null;
@@ -721,7 +721,7 @@ export class UserStatisticsService implements OnModuleInit, OnModuleDestroy {
   }
 
   async getActivityGenreTime(user: RequestUser, query: UserStatisticsFilterQueryDto): Promise<ActivityGenreTimeResponse> {
-    const timeZone = resolveTimeZone(user.settings?.timezone, 'UTC');
+    const timeZone = readerTimeZone(user.settings?.timezone, 'UTC');
     const today = toDateKeyInTimeZone(new Date(), timeZone);
     const startDay = addDateKeyDays(today, -(ACTIVITY_DETAILS_WINDOW_DAYS - 1));
     const key = this.buildUserCacheKey('activity-genre-time', user, {
@@ -761,7 +761,7 @@ export class UserStatisticsService implements OnModuleInit, OnModuleDestroy {
   }
 
   async getActivityPaceDetail(user: RequestUser, query: ActivityPaceQueryDto): Promise<ActivityPaceDetailResponse> {
-    const timeZone = resolveTimeZone(user.settings?.timezone, 'UTC');
+    const timeZone = readerTimeZone(user.settings?.timezone, 'UTC');
     const today = toDateKeyInTimeZone(new Date(), timeZone);
     const startDay = addDateKeyDays(today, -(ACTIVITY_DETAILS_LONG_WINDOW_DAYS - 1));
     const selectedFormat = query.format?.trim().toUpperCase() || null;
@@ -919,7 +919,7 @@ export class UserStatisticsService implements OnModuleInit, OnModuleDestroy {
       startedAt,
       endedAt,
       proposedDuration,
-      resolveTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC'),
+      readerTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC'),
     );
     if (moveResult.conflict) {
       const conflictStart = moveResult.conflict.startedAt.toISOString();
@@ -935,7 +935,7 @@ export class UserStatisticsService implements OnModuleInit, OnModuleDestroy {
   }
 
   private readingStatsPeriod(user: RequestUser, query: ReadingStatsQueryDto): ReadingStatsPeriod {
-    return resolveReadingStatsPeriod(query.period, resolveTimeZone(user.settings?.timezone, 'UTC'));
+    return resolveReadingStatsPeriod(query.period, readerTimeZone(user.settings?.timezone, 'UTC'));
   }
 
   /**
@@ -1067,7 +1067,7 @@ export class UserStatisticsService implements OnModuleInit, OnModuleDestroy {
 
   async getReadingDay(user: RequestUser, day: string, query: UserStatisticsFilterQueryDto): Promise<ReadingDayResponse> {
     if (!isDateKey(day)) throw new BadRequestException('Invalid reading day');
-    const timeZone = resolveTimeZone(user.settings?.timezone, 'UTC');
+    const timeZone = readerTimeZone(user.settings?.timezone, 'UTC');
 
     return this.cachedReadingStats('reading-day', user, query, { timeZone, day }, async (libraryIds) => {
       const range = getDayRangeForDateKeys([day], timeZone)!;
@@ -1116,7 +1116,7 @@ export class UserStatisticsService implements OnModuleInit, OnModuleDestroy {
 
   /** Books in progress now; the period does not apply. */
   async getNightstand(user: RequestUser, query: ReadingStatsQueryDto): Promise<NightstandResponse> {
-    const timeZone = resolveTimeZone(user.settings?.timezone, 'UTC');
+    const timeZone = readerTimeZone(user.settings?.timezone, 'UTC');
     const today = toDateKeyInTimeZone(new Date(), timeZone);
 
     return this.cachedReadingStats('nightstand', user, query, { timeZone, today }, async (libraryIds) => {

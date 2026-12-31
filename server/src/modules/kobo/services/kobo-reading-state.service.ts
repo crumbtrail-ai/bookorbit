@@ -26,7 +26,7 @@ import { normalizeClientLabel } from '../../../common/utils/client-label.utils';
 import { advanceIsoTimestamp, maxIsoTimestamp } from '../../../common/utils/iso-timestamp.utils';
 import { hasReachedProgressThreshold } from '../../../common/utils/progress-threshold.utils';
 import { sanitizeLogValue } from '../../../common/utils/log-sanitize.utils';
-import { resolveTimeZone } from '../../../common/utils/timezone.utils';
+import { readerTimeZone } from '../../../common/utils/timezone.utils';
 
 type Db = NodePgDatabase<typeof schema>;
 type JsonObj = Record<string, unknown>;
@@ -444,7 +444,7 @@ export class KoboReadingStateService {
 
   private async findUserTimeZone(userId: number): Promise<string> {
     const [row] = await this.db.select({ settings: schema.users.settings }).from(schema.users).where(eq(schema.users.id, userId)).limit(1);
-    return resolveTimeZone((row?.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
+    return readerTimeZone((row?.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
   }
 
   private async autoUpdateReadStatus(

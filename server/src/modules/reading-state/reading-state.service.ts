@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import type { ResetBookReadingStateResponse } from '@bookorbit/types';
 import { sanitizeLogValue } from '../../common/utils/log-sanitize.utils';
-import { resolveTimeZone } from '../../common/utils/timezone.utils';
+import { readerTimeZone } from '../../common/utils/timezone.utils';
 import type { RequestUser } from '../../common/types/request-user';
 import { BookService } from '../book/book.service';
 import { ReadingAttemptEventsService } from '../user-book-status/reading-attempt-events.service';
@@ -25,7 +25,7 @@ export class ReadingStateService {
 
     try {
       await this.bookService.verifyBookAccess(bookId, user);
-      const timeZone = resolveTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
+      const timeZone = readerTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
       const result = await this.repo.resetBookReadingState(user.id, bookId, timeZone);
       this.readingAttemptEvents.notifyChanged(user.id);
       this.logger.log(

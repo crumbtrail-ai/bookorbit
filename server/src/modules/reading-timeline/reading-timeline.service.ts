@@ -12,7 +12,7 @@ import { LibraryScopeService } from '../../common/library-scope/library-scope.se
 import { visibleIdsOrAllForPlace } from '../../common/library-visibility/library-visibility';
 import type { RequestUser } from '../../common/types/request-user';
 import { addDateKeyDays } from '../../common/utils/reading-daily-stats.utils';
-import { isDateKey, isValidTimeZone, resolveTimeZone, toDateKeyInTimeZone } from '../../common/utils/timezone.utils';
+import { isDateKey, isValidTimeZone, readerTimeZone, toDateKeyInTimeZone } from '../../common/utils/timezone.utils';
 import { UserStatisticsService } from '../user-statistics/user-statistics.service';
 import type { ReadingTimelineDayDto, ReadingTimelineDaysDto, ReadingTimelineFilterDto } from './dto/reading-timeline-query.dto';
 import { ReadingTimelineRepository, secondsByDay, type TimelineScope } from './reading-timeline.repository';
@@ -60,7 +60,7 @@ export class ReadingTimelineService {
     const achievementsEnabled = (user.settings?.achievementPreferences as { enabled?: unknown } | undefined)?.enabled !== false;
     return {
       userId: user.id,
-      timeZone: resolveTimeZone(user.settings?.timezone),
+      timeZone: readerTimeZone(user.settings?.timezone),
       libraryIds: libraryId === undefined ? visible : visible === null || visible.includes(libraryId) ? [libraryId] : [],
       contentFilters,
       search,

@@ -11,7 +11,7 @@ import type {
 import { serverText } from '../../common/i18n/server-text';
 import { sanitizeLogValue } from '../../common/utils/log-sanitize.utils';
 import { addDateKeyDays } from '../../common/utils/reading-daily-stats.utils';
-import { getYearInTimeZone, isDateKey, resolveTimeZone, toDateKeyInTimeZone } from '../../common/utils/timezone.utils';
+import { getYearInTimeZone, isDateKey, readerTimeZone, toDateKeyInTimeZone } from '../../common/utils/timezone.utils';
 import type { RequestUser } from '../../common/types/request-user';
 
 import { NotificationService } from '../notification/notification.service';
@@ -92,7 +92,7 @@ export class AchievementService implements OnModuleInit, OnModuleDestroy {
       earnedMap.set(ua.achievementKey, ua);
     }
 
-    const timeZone = resolveTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
+    const timeZone = readerTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
     const cutoff = toAchievementCutoff(reset?.countFrom, timeZone);
     const progressMap = await this.computeProgress(userId, user.isSuperuser, timeZone, cutoff, allAchievements, earnedMap);
     const accessibleBookIds = await this.getAccessibleContextBookIds(user, userAchievements);
@@ -163,7 +163,7 @@ export class AchievementService implements OnModuleInit, OnModuleDestroy {
    * earned is awarded back silently before this returns, so the returned catalogue is current.
    */
   async resetAchievements(user: RequestUser, countFrom: string | undefined, locale: Locale = DEFAULT_LOCALE): Promise<AchievementCatalogueResponse> {
-    const timeZone = resolveTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
+    const timeZone = readerTimeZone((user.settings as { timezone?: unknown } | undefined)?.timezone, 'UTC');
     const tomorrow = addDateKeyDays(toDateKeyInTimeZone(new Date(), timeZone), 1);
     const day = countFrom ?? tomorrow;
     if (!isDateKey(day) || day > tomorrow) throw new BadRequestException('countFrom must be a date no later than tomorrow');

@@ -14,7 +14,7 @@ import {
   getReadingSessionDayKeys,
   type ReadingDailyStatsSegment,
 } from '../../common/utils/reading-daily-stats.utils';
-import { resolveTimeZone } from '../../common/utils/timezone.utils';
+import { readerTimeZone } from '../../common/utils/timezone.utils';
 import {
   KOREADER_MAX_EVENT_DURATION_SECONDS,
   KOREADER_SESSION_GAP_SECONDS,
@@ -212,7 +212,7 @@ export class KoreaderPluginRepository {
       .limit(1);
     if (!target) return 0;
 
-    const timeZone = resolveTimeZone((target.userSettings as { timezone?: unknown } | null)?.timezone, 'UTC');
+    const timeZone = readerTimeZone((target.userSettings as { timezone?: unknown } | null)?.timezone, 'UTC');
 
     return this.db.transaction(async (tx) => {
       await lockKoreaderStats(tx, userId, bookFileId);

@@ -9,7 +9,7 @@ import * as schema from '../../../db/schema';
 import { mapWithConcurrency } from '../../../common/utils/batch.utils';
 import { buildContentFilterClauses } from '../../../common/utils/content-filter-sql.utils';
 import { sanitizeLogValue } from '../../../common/utils/log-sanitize.utils';
-import { resolveTimeZone } from '../../../common/utils/timezone.utils';
+import { readerTimeZone } from '../../../common/utils/timezone.utils';
 import { ContentFilterRepository } from '../../user/content-filter.repository';
 import { BookQueryBuilder } from '../../book/book-query-builder.service';
 import { MetadataExtractionService } from '../../metadata/metadata-extraction.service';
@@ -1363,7 +1363,7 @@ export class KoboSyncService {
       where: eq(schema.users.id, userId),
       columns: { settings: true },
     });
-    return resolveTimeZone((user?.settings as UserSettingsWithTimeZone | undefined)?.timezone, 'UTC');
+    return readerTimeZone((user?.settings as UserSettingsWithTimeZone | undefined)?.timezone, 'UTC');
   }
 
   private async fetchEligibleSnapshotRows(
