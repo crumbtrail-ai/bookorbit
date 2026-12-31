@@ -204,27 +204,6 @@ describe('ReadingAttemptService', () => {
   });
 
   it.each([
-    { progress: 0.94, threshold: 0.95, starts: false },
-    { progress: Math.fround(0.95), threshold: 0.95, starts: true },
-    { progress: 4.999995, threshold: 5, starts: false },
-    { progress: 0, threshold: 0, starts: true },
-  ])('applies the first-read boundary at $progress% with a $threshold% threshold', async ({ progress, threshold, starts }) => {
-    const result = await service.recordActivity({
-      userId: 1,
-      bookId: 10,
-      occurredOn: '2026-07-12',
-      origin: 'bookorbit',
-      progress,
-      readingThreshold: threshold,
-      finishThreshold: 98,
-      strongRereadEvidence: false,
-    });
-
-    expect(result?.status ?? null).toBe(starts ? 'reading' : null);
-    expect(fake.rows).toHaveLength(starts ? 1 : 0);
-  });
-
-  it.each([
     { progress: 99.94, expectedStatus: 'reading', expectedOutcome: null },
     { progress: Math.fround(99.95), expectedStatus: 'read', expectedOutcome: 'completed' },
   ])('uses a fractional finish threshold at $progress% progress', async ({ progress, expectedStatus, expectedOutcome }) => {

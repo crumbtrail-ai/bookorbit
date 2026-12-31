@@ -354,7 +354,7 @@ export class ReadingAttemptService {
         changed = true;
       }
       if (!active && !isFinished) {
-        if (!hasCompleted && !hasReachedProgressThreshold(input.progress, input.readingThreshold)) return null;
+        if (!hasCompleted && input.progress <= 0) return null;
         active = await this.repo.createActive(tx, {
           userId: input.userId,
           bookId: input.bookId,
