@@ -355,25 +355,6 @@ describe('DashboardRepository', () => {
     expect(db.execute).toHaveBeenCalledTimes(1);
   });
 
-  it('offers only up-next volumes with no read status, unread or want to read, gated after the series window', async () => {
-    const db = {
-      select: vi.fn(),
-      execute: vi.fn().mockResolvedValue({ rows: [] }),
-    };
-    const repo = new DashboardRepository(db as never);
-
-    await repo.findUpNextInSeriesBookIds([9], 55, 10);
-    const query = compileSql(db.execute.mock.calls[0]?.[0]);
-    const gate = 'and os.work_unstarted';
-
-    expect(query).toContain('"user_book_status"."status" as read_status');
-    expect(query).toContain(
-      "bool_and(ssb.read_status is null or ssb.read_status in ('unread', 'want_to_read')) over (partition by ssb.work_key) as work_unstarted",
-    );
-    expect(query.indexOf(gate)).toBeGreaterThan(query.indexOf('from ordered_series os'));
-    expect(query.split(gate)).toHaveLength(2);
-  });
-
   it('judges up-next volumes by their whole work and offers one edition per work', async () => {
     const db = {
       select: vi.fn(),

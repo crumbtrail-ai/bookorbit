@@ -1293,7 +1293,6 @@ export class BookQueryBuilder {
       select distinct on (o.library_id, o.series_id, o.unit_rank) o.id
       from ordered o
       where o.previous_is_completed = true and o.is_completed = false and o.current_progress = 0
-        and (o.read_status is null or o.read_status in ('unread', 'want_to_read'))
       order by o.library_id, o.series_id, o.unit_rank, o.run_key asc, ${seriesIndexSortKey(sql.raw('o.series_index'))} asc,
         o.series_index collate "C" asc, o.added_at asc, o.id asc
     )`;
