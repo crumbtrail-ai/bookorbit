@@ -139,8 +139,8 @@ describe('answerResult', () => {
     expect(answerResult({ status: 429, text: '', retryAfterMs: null })).toMatchObject({ kind: 'wait', afterMs: 60_000 });
   });
 
-  it('tries again when there was no answer at all, a name that is not found included', () => {
-    expect(answerResult({ failure: 'name_not_found' })).toEqual({ kind: 'retry', code: 'name_not_found' });
+  it('gives a message up when there was no answer at all, a name that is not found included', () => {
+    expect(answerResult({ failure: 'name_not_found' })).toEqual({ kind: 'rejected', code: 'name_not_found' });
   });
 });
 

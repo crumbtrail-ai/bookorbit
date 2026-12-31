@@ -80,7 +80,7 @@ function withUserAgent(headers: Record<string, string> = {}): Record<string, str
 
 /** What an answer means for every service, unless its adapter knows better. */
 export function answerResult(answer: ChannelAnswer): SendResult {
-  if ('failure' in answer) return { kind: 'retry', code: answer.failure };
+  if ('failure' in answer) return { kind: 'rejected', code: answer.failure };
   const { status } = answer;
   if (status >= 200 && status < 300) return { kind: 'delivered', status };
   switch (status) {
