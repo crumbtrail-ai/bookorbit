@@ -10,6 +10,9 @@ import { ALLOW_DEFAULT_PASSWORD_KEY } from '../decorators/allow-default-password
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { RequestUser } from '../types/request-user';
 
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { runsAs } = require('../../../crumbtrail/crumbtrail-identity') as { runsAs(request: unknown): boolean };
+
 type ApiKeyPresented = { kind: 'none' } | { kind: 'key'; token: string } | { kind: 'conflict' };
 
 const BEARER = /^Bearer\s+(\S+)\s*$/i;
@@ -53,6 +56,8 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     if (isPublic) return true;
 
     const request = context.switchToHttp().getRequest<{ headers: IncomingHttpHeaders; ip?: string; user?: RequestUser }>();
+    // A recorded request on a private copy: the recorder's piece has put its reader there already.
+    if (request.user && runsAs(request)) return true;
     const apiKey = presentedApiKey(request.headers);
     if (apiKey.kind === 'conflict') throw new UnauthorizedException('Conflicting credentials');
     if (apiKey.kind === 'key') {

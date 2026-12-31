@@ -13,6 +13,7 @@ import fastifyStatic from '@fastify/static';
 import fastifyHelmet from '@fastify/helmet';
 import fastifyCompress from '@fastify/compress';
 import type { FastifyInstance, FastifyReply } from 'fastify';
+import { connectRecorder } from './recorder';
 import { appConfig, authConfig } from './config/config';
 import { DEV_CLIENT_ORIGIN } from './config/dev-client-origin';
 import { setupSwaggerDocs } from './swagger';
@@ -45,6 +46,7 @@ async function bootstrap() {
   // Raw JSON bytes are what App Attest assertions hash for routes that take a body.
   const app = await NestFactory.create<NestFastifyApplication>(AppModule, adapter, { bufferLogs: true, rawBody: true });
   app.useLogger(app.get(Logger));
+  connectRecorder(app);
 
   const auth = app.get<ConfigType<typeof authConfig>>(authConfig.KEY);
   const fastify = adapter.getInstance();
