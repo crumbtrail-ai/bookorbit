@@ -254,12 +254,6 @@ export class UserController {
   @InteractiveOnly()
   @HttpCode(HttpStatus.NO_CONTENT)
   @RequirePermission(Permission.ManageUsers)
-  @Auditable({
-    action: AuditAction.UserPermissionSet,
-    resource: AuditResource.User,
-    getResourceId: (req) => parseInt(req.params['id'] as string, 10),
-    description: (req) => `Updated permissions for user #${req.params['id']}`,
-  })
   setPermissions(@Param('id', ParseIntPipe) id: number, @Body() dto: SetPermissionsDto, @CurrentUser() requestingUser: RequestUser) {
     return this.userService.setPermissions(id, dto, requestingUser);
   }
